@@ -1,4 +1,8 @@
 import { sellerEntityRoute } from "../../lib/sellerEntityRoute";
-export default function Page({ params }: { params: Promise<{ id: string }> }) {
-  return sellerEntityRoute(params, "returns");
+import type { SellerDashboardSearchParams } from "../../SellerDashboardRoute";
+
+export default function Page({ params, searchParams }: {
+  params: Promise<{ id: string }>; searchParams: Promise<SellerDashboardSearchParams>;
+}) {
+  return sellerEntityRoute(params, "returns", searchParams);
 }

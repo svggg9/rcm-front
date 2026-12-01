@@ -2,7 +2,8 @@ import { notFound, redirect } from "next/navigation";
 
 import { API_URL } from "../../../../lib/config";
 import { getServerSession } from "../../../../lib/session";
-import { sellerDeniedPath, sellerLoginPath } from "../../../../lib/partnerSso";
+import { sellerDeniedPath, sellerLoginPath, sellerPathWithQuery } from "../../../../lib/partnerSso";
+import type { SellerDashboardSearchParams } from "../../../SellerDashboardRoute";
 import {
   getSellerAccessAndBrandsServer,
   getSellerProductDetailsServer,
@@ -18,9 +19,10 @@ type Props = {
   params: Promise<{
     id: string;
   }>;
+  searchParams: Promise<SellerDashboardSearchParams>;
 };
 
-export default async function ProductEditor({ params, intercepted = false, presentation = "dialog" }: Props) {
+export default async function ProductEditor({ params, searchParams, intercepted = false, presentation = "dialog" }: Props) {
   const { id } = await params;
   const productId = Number(id);
   const isNew = id === "new" && presentation === "page";
@@ -41,12 +43,9 @@ export default async function ProductEditor({ params, intercepted = false, prese
 
   if (accessAndBrands.status === 401 || accessAndBrands.status === 403) {
     const session = await getServerSession();
-
-    if (!session) {
-      redirect(sellerLoginPath(isNew ? "/seller/products/new" : `/seller/products/${productId}/${presentation === "page" ? "create" : "edit"}`));
-    }
-
-    redirect(sellerDeniedPath());
+    const path = isNew ? "/seller/products/new" : `/seller/products/${productId}/${presentation === "page" ? "create" : "edit"}`;
+    const next = sellerPathWithQuery(path, await searchParams);
+    redirect(session ? sellerDeniedPath(next) : sellerLoginPath(next));
   }
 
   if (accessAndBrands.status >= 400) {

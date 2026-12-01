@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { API_URL } from "../../../lib/config";
-import { partnerOrigin, storefrontOrigin } from "../../../lib/partnerSso";
+import { partnerOrigin, partnerSsoDeniedPath, sellerRole, storefrontOrigin } from "../../../lib/partnerSso";
+import { parseSessionUser } from "../../../lib/sessionContract";
 import { RequestError } from "../../../components/ui/RequestError";
 
 export function AuthorizePartnerSso() {
@@ -26,6 +27,10 @@ export function AuthorizePartnerSso() {
         return;
       }
       if (session.status !== 200) throw new Error();
+      if (!sellerRole(parseSessionUser(await session.json()).role)) {
+        window.location.replace(`${partner}${partnerSsoDeniedPath()}`);
+        return;
+      }
       const response = await fetch(`${API_URL}/api/auth/partner-sso/issue`, {
         method: "POST", credentials: "include", cache: "no-store", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ challenge }), signal: AbortSignal.timeout(15000),

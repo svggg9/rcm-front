@@ -20,6 +20,7 @@ import { SellerNextActions } from "./SellerNextActions";
 import { SellerHomeProducts } from "./SellerHomeProducts";
 import { SellerStoreIdentity } from "./SellerStoreIdentity";
 import { telegramUrl } from "../../lib/telegram";
+import { storefrontHref } from "../../lib/partnerSso";
 import styles from "./SellerOverview.module.css";
 
 function useOverviewResource<T,>(load: () => Promise<T>, active: boolean) {
@@ -139,7 +140,7 @@ export function SellerOverview({ active, brand, summary, onboarding, onNavigate,
       </section>
 
       {supportTelegramUrl ? <a className={styles.support} href={supportTelegramUrl} target="_blank" rel="noopener noreferrer">Поддержка в Telegram <Icon name="arrow-up-right" role="utility" /></a>
-        : <Link className={styles.support} href="/contacts">Помощь и поддержка <Icon name="arrow-up-right" role="utility" /></Link>}
+        : <Link className={styles.support} href={storefrontHref("/contacts")}>Помощь и поддержка <Icon name="arrow-up-right" role="utility" /></Link>}
     </aside>
   </div>;
 }

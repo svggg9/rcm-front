@@ -15,6 +15,7 @@ import { Textarea } from "../../components/ui/Textarea";
 import { TextInput } from "../../components/ui/TextInput";
 import { toast } from "../../components/ui/toast";
 import { toApiError } from "../../lib/apiErrors";
+import { storefrontHref } from "../../lib/partnerSso";
 import { emitSellerOnboardingChanged } from "../lib/sellerOnboardingEvents";
 import { emitSellerNavigationChanged } from "../lib/sellerNavigationEvents";
 import { SellerBrandFileError, updateSellerBrandProfile, uploadSellerBrandWordmark } from "../lib/sellerBrandApi";
@@ -133,7 +134,7 @@ export function SellerBrandTab({ initialBrands, active = true }: Props) {
     <EmptyState icon="store" title="Профиль бренда недоступен" text="Обратитесь в поддержку площадки" />
   </section>;
 
-  const publicPath = brand.slug ? `/brand/${brand.slug}` : null;
+  const publicPath = brand.slug ? storefrontHref(`/brand/${encodeURIComponent(brand.slug)}`) : null;
   const showActions = dirty || saving || saveSuccess;
   const facts = [form.country, form.foundationYear ? `С ${form.foundationYear} года` : ""].filter(Boolean);
 

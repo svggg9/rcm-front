@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { getServerSession } from "../lib/session";
-import { sellerDeniedPath, sellerLoginPath } from "../lib/partnerSso";
+import { sellerDeniedPath, sellerLoginPath, sellerPathWithQuery } from "../lib/partnerSso";
 import { SellerPageClient } from "./SellerPageClient";
 import {
   getSellerAccessAndBrandsServer,
@@ -67,14 +67,10 @@ export async function SellerDashboardRoute({ initialTab, searchParams: _searchPa
 
   if (accessAndBrands.status === 401 || accessAndBrands.status === 403) {
     const session = await getServerSession();
+    const section = initialTab === "brand" ? "store" : initialTab;
+    const next = sellerPathWithQuery(`/seller/${section}`, searchParams);
 
-    if (!session) {
-      const paths: Record<SellerTab, string> = { home: "home", products: "products", orders: "orders",
-        returns: "returns", finance: "finance", brand: "store", legal: "legal" };
-      redirect(sellerLoginPath(`/seller/${paths[initialTab]}`));
-    }
-
-    redirect(sellerDeniedPath());
+    redirect(session ? sellerDeniedPath(next) : sellerLoginPath(next));
   }
 
   if (accessAndBrands.status >= 400) {

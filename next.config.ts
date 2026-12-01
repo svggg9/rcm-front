@@ -1,9 +1,22 @@
+import { partnerOrigin, storefrontOrigin } from "./app/lib/partnerSso";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async redirects() {
+    const partner = partnerOrigin();
+    const storefront = storefrontOrigin();
+    const isPartnerInstance = process.env.RCM_PARTNER_INSTANCE === "true";
+    const legacyCabinetRoutes = ["/seller", "/seller/:section(home|products|orders|returns|finance|store|legal)/:path*"];
     return [
-      ...(process.env.RCM_PARTNER_INSTANCE === "true"
+      ...(isPartnerInstance
         ? [{ source: "/", destination: "/seller/home", permanent: false }]
+        : []),
+      ...(!isPartnerInstance && partner && storefront && partner !== storefront
+        ? legacyCabinetRoutes.map(source => ({
+          source,
+          destination: partner + (source === "/seller" ? source : "/seller/:section/:path*"),
+          permanent: false,
+        }))
         : []),
       {
         source: "/checkout/result/:orderId([1-9]\\d*)",

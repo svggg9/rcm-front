@@ -7,7 +7,8 @@
 .caption { color: var(--muted); font-size: var(--font-micro); line-height: 14px; white-space: nowrap; }
 .navigation { min-width: 0; }
 .actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-1); min-width: 0; }
-.account { display: flex; flex-shrink: 0; align-items: center; justify-content: center; gap: var(--space-2); min-width: 0; min-height: 44px; padding: var(--space-2); color: var(--black); font-size: var(--font-helper); line-height: var(--caption-line-height); text-decoration: none; }
+.account { display: flex; flex-shrink: 0; align-items: center; justify-content: center; gap: var(--space-2); min-width: 0; min-height: 44px; padding: var(--space-2); border: 0; background: transparent; color: var(--black); font-size: var(--font-helper); line-height: var(--caption-line-height); text-decoration: none; cursor: pointer; }
+.accountMenu { display: grid; gap: var(--space-1); }
 .brandName { max-width: 116px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .brandWordmark { display: block; width: 96px; height: 30px; object-fit: contain; }
 .iconButton { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 44px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }

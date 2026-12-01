@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { partnerOrigin, sellerReturnPath, storefrontOrigin } from "../../../lib/partnerSso";
 
-export function StartPartnerSso() {
-  const params = useSearchParams();
+export function StartPartnerSso({ next, switchAccount }: { next: string; switchAccount: boolean }) {
   const started = useRef(false);
   const [error, setError] = useState(false);
   useEffect(() => {
@@ -18,11 +16,15 @@ export function StartPartnerSso() {
       const bytes = crypto.getRandomValues(new Uint8Array(32));
       const verifier = base64url(bytes);
       const challenge = base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
-      sessionStorage.setItem("rcm_partner_sso", JSON.stringify({ verifier, next: sellerReturnPath(params.get("next")) }));
-      window.location.replace(`${shop}/auth/sso/authorize?challenge=${encodeURIComponent(challenge)}`);
+      const returnPath = next.includes("#") ? next : next + window.location.hash;
+      sessionStorage.setItem("rcm_partner_sso", JSON.stringify({ verifier, next: sellerReturnPath(returnPath) }));
+      const authorize = `/auth/sso/authorize?challenge=${encodeURIComponent(challenge)}`;
+      window.location.replace(switchAccount
+        ? `${shop}/auth/login?next=${encodeURIComponent(authorize)}`
+        : `${shop}${authorize}`);
     }
     void start().catch(() => setError(true));
-  }, [params]);
+  }, [next, switchAccount]);
   return <main className="pageContainer">{error ? <p role="alert">Не удалось начать вход в кабинет. Попробуйте ещё раз</p> : <p>Входим в кабинет…</p>}</main>;
 }
 

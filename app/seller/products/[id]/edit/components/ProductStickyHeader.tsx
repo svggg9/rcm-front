@@ -10,6 +10,7 @@ import Image from "next/image";
 import { StatusBadge } from "../../../../../components/ui/StatusBadge";
 import { PhotoPlaceholder } from "../../../../../components/ui/PhotoPlaceholder";
 import { productPath } from "../../../../../lib/productUrls";
+import { storefrontHref } from "../../../../../lib/partnerSso";
 import { formatProductStatus, getProductStatusTone } from "../utils";
 
 type Props = {
@@ -57,12 +58,12 @@ export function ProductStickyHeader({
   onArchive,
   onActionsOpenChange,
 }: Props) {
-  const publicProductHref = productPath({
+  const publicProductHref = storefrontHref(productPath({
     id: productId,
     publicId: product?.publicId,
     title: title || product?.title,
     brand: product?.brand,
-  });
+  }));
 
   return (
     <header className={styles.lockedHeader}>

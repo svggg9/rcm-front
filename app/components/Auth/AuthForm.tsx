@@ -9,6 +9,7 @@ import { ensureGuestCartId, getGuestCartId } from "../../lib/auth";
 import { completeAuth } from "../../lib/completeAuth";
 import { startYandexAuth } from "../../lib/yandexAuth";
 import { safeReturnPath } from "../../lib/safeReturnPath";
+import { authRegistrationEnabled } from "../../lib/config";
 import { validateAuthFields } from "../../lib/authValidation";
 import { useFieldValidation } from "../../lib/useFieldValidation";
 import { scrollToFirstValidationError } from "../../lib/formValidation";
@@ -20,7 +21,7 @@ import { OneTimeCodeInput } from "../ui/OneTimeCodeInput";
 import styles from "./AuthForm.module.css";
 
 type Step = "email" | "code" | "password";
-export const AUTH_ENTRY_TITLE = "Войти или зарегистрироваться";
+export const AUTH_ENTRY_TITLE = authRegistrationEnabled ? "Войти или зарегистрироваться" : "Войти";
 // Keep the resend gate when switching views or reopening the shared form.
 const resendDeadlines = new Map<string, number>();
 const retryDeadlines = new Map<string, number>();
@@ -169,6 +170,8 @@ export function AuthForm({ next = "/", onAuthenticated, onBack, onBusyChange, di
       <h2 id={`${id}-title`} className={step === "email" ? `${styles.entryHeading} textTitle` : undefined}>{title}</h2>
       {step !== "email" && <p>{step === "code" ? <>Введите код для <span>{identity}</span>. Действует код из последнего запроса.</> : "Используйте пароль своего аккаунта"}</p>}
     </div>}
+    {step === "email" && !authRegistrationEnabled &&
+      <div className={styles.intro}><p>Доступ только для существующих аккаунтов</p></div>}
     {step === "code" ? <>
       <OneTimeCodeInput value={code} disabled={blocked} error={error} enterKeyHint="done" onChange={value => {
         if (lock.current) return;

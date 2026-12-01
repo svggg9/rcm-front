@@ -10,7 +10,8 @@ import { getSellerBrands } from "../../seller/lib/sellerBrandApi";
 import { getSellerDashboardSummaryClient } from "../../seller/lib/sellerClientDataApi";
 import type { SellerBrand, SellerDashboardSummary, SellerTab } from "../../seller/types";
 import { SellerSidebar, SellerSectionTabs } from "../../seller/components/SellerSidebar";
-import { storefrontOrigin } from "../../lib/partnerSso";
+import { storefrontHref } from "../../lib/partnerSso";
+import { SellerAccountMenu } from "./SellerAccountMenu";
 
 import styles from "./SellerHeader.module.css";
 
@@ -24,7 +25,6 @@ export function SellerHeader() {
   const currentTab: SellerTab = section === "store" ? "brand"
     : section === "products" || section === "orders" || section === "returns" || section === "finance" || section === "legal" ? section : "home";
   const [brand, setBrand] = useState<SellerBrand | null>(null);
-  const [imageFailed, setImageFailed] = useState(false);
   const [open, setOpen] = useState(false);
   const [summary, setSummary] = useState<SellerDashboardSummary | null>(null);
   const [failed, setFailed] = useState(false);
@@ -55,14 +55,14 @@ export function SellerHeader() {
     <div className={`pageContainer ${styles.inner}`} data-seller-header-inner>
     <div className={styles.bar}>
       <div className={styles.identity}>
-        <Link href={storefrontOrigin() || "/"} className={styles.logo} aria-label="рцмаркет — главная">
+        <Link href={storefrontHref("/")} className={styles.logo} aria-label="рцмаркет — главная">
           <Image src="/brand/wordmark-black.svg" alt="рцмаркет" width={794} height={100} priority />
         </Link>
         <span className={styles.caption}>Для продавцов</span>
       </div>
       <div className={styles.navigation}><SellerSidebar currentTab={currentTab} /></div>
       <div className={styles.actions}>
-        <Link href="/contacts" className={styles.iconButton} aria-label="Поддержка" title="Поддержка"><Headset size={22} strokeWidth={1.5} aria-hidden="true" /></Link>
+        <Link href={storefrontHref("/contacts")} className={styles.iconButton} aria-label="Поддержка" title="Поддержка"><Headset size={22} strokeWidth={1.5} aria-hidden="true" /></Link>
         <div ref={panel} className={styles.notifications}>
           <button ref={trigger} type="button" className={styles.iconButton} aria-label="Уведомления" title="Уведомления" aria-expanded={open} aria-controls="seller-notifications" onClick={() => setOpen(value => !value)}><Bell size={22} strokeWidth={1.5} aria-hidden="true" /></button>
           {open && <section id="seller-notifications" className={styles.popover} aria-label="Уведомления">
@@ -75,11 +75,7 @@ export function SellerHeader() {
               </Link>)}
           </section>}
         </div>
-        <Link href="/seller/store" className={styles.account} aria-label={brand ? `Магазин ${brand.name}` : "Магазин"}>
-          {brand?.wordmarkUrl && !imageFailed
-            ? <Image className={styles.brandWordmark} src={brand.wordmarkUrl} alt={brand.name} width={120} height={36} onError={() => setImageFailed(true)} />
-            : <span className={styles.brandName}>{brand?.name || "Магазин"}</span>}
-        </Link>
+        <SellerAccountMenu brand={brand} />
       </div>
     </div>
     <SellerSectionTabs currentTab={currentTab} />

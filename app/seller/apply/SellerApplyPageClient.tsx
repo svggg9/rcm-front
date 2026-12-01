@@ -21,6 +21,7 @@ import { API_URL, apiFetch } from "../../lib/api";
 import { useFieldValidation } from "../../lib/useFieldValidation";
 import { scrollToFirstValidationError } from "../../lib/formValidation";
 import { useCurrentUser } from "../../lib/useCurrentUser";
+import { partnerSellerHref, storefrontHref } from "../../lib/partnerSso";
 import { useTelegramConnection } from "../../lib/useTelegramConnection";
 import { TelegramConnection } from "../../components/TelegramConnection";
 import { RequestError } from "../../components/ui/RequestError";
@@ -298,7 +299,7 @@ export function SellerApplyPageClient() {
               />
             </div>
             <p className={styles.helpText}>
-              Остались вопросы? <Link href="/contacts">Свяжитесь с нами</Link>.
+              Остались вопросы? <Link href={storefrontHref("/contacts")}>Свяжитесь с нами</Link>.
             </p>
           </aside>
 
@@ -319,7 +320,7 @@ export function SellerApplyPageClient() {
                 label="Доступ открыт"
                 title="Вы уже продавец"
                 text="Управляйте товарами, заказами и витриной в кабинете продавца."
-                actionHref="/seller"
+                actionHref={partnerSellerHref()}
                 actionLabel="Открыть кабинет"
               />
             ) : isAdmin ? (
@@ -327,7 +328,7 @@ export function SellerApplyPageClient() {
                 label="Аккаунт администратора"
                 title="Заявка не требуется"
                 text="Управление продавцами и заявками доступно в административной панели."
-                actionHref="/admin"
+                actionHref={storefrontHref("/admin")}
                 actionLabel="Открыть админку"
               />
             ) : application?.status === "REJECTED" ? (
@@ -359,7 +360,7 @@ export function SellerApplyPageClient() {
                         applicationDate ? ` ${applicationDate}` : ""
                       }. Сообщим, когда проверка будет завершена.`
                 }
-                actionHref={application.status === "APPROVED" ? "/seller" : "/account"}
+                actionHref={application.status === "APPROVED" ? partnerSellerHref() : storefrontHref("/account")}
                 actionLabel={
                   application.status === "APPROVED"
                     ? "Открыть кабинет"

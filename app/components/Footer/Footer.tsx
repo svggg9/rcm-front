@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { partnerSellerHref } from "../../lib/partnerSso";
+import { partnerSellerHref, storefrontHref } from "../../lib/partnerSso";
+import { authRegistrationEnabled } from "../../lib/config";
 import styles from "./Footer.module.css";
 
 const footerGroups = [
@@ -41,7 +42,8 @@ const legalLinks = [
 
 function GroupLinks({ group }: { group: typeof footerGroups[number] }) {
   return <nav className={styles.nav} aria-label={group.title}>
-    {group.links.map(link => <Link key={link.href} href={link.href === "/seller/home" ? partnerSellerHref() : link.href}>{link.label}</Link>)}
+    {group.links.filter(link => authRegistrationEnabled || link.href !== "/seller/apply")
+      .map(link => <Link key={link.href} href={link.href === "/seller/home" ? partnerSellerHref() : storefrontHref(link.href)}>{link.label}</Link>)}
   </nav>;
 }
 
@@ -64,7 +66,7 @@ export function Footer() {
       </div>
       <div className={styles.legal}>
         <nav className={styles.legalNav} aria-label="Юридическая информация">
-          {legalLinks.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}
+          {legalLinks.map(link => <Link key={link.href} href={storefrontHref(link.href)}>{link.label}</Link>)}
         </nav>
         <p className={styles.bottom}>© {new Date().getFullYear()} рцмаркет</p>
       </div>

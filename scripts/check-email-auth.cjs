@@ -65,7 +65,7 @@ async function transport() {
   assert.equal(calls.at(-1).body.username, "Legacy@Example.test", "Password fallback preserves legacy username case");
 }
 
-function harness() {
+function harness(authRegistrationEnabled = true) {
   let cursor = 0;
   const hooks = [];
   let starts = 0, completions = 0, finished = 0, synchronized = 0;
@@ -91,6 +91,7 @@ function harness() {
     "../../lib/completeAuth": { completeAuth: async () => { synchronized++; } },
     "../../lib/yandexAuth": { startYandexAuth: async () => {} },
     "../../lib/safeReturnPath": { safeReturnPath: value => value },
+    "../../lib/config": { authRegistrationEnabled },
     "../../lib/authValidation": { validateAuthFields },
     "../../lib/useFieldValidation": validation, "../../lib/formValidation": { scrollToFirstValidationError() {} },
     "../ui/Button": { Button: "Button" }, "../ui/ActionPrompt": { ActionPrompt: "ActionPrompt" }, "../ui/Icon": { Icon: "Icon" },
@@ -111,6 +112,19 @@ function harness() {
 }
 async function handlers() {
   global.requestAnimationFrame = fn => { queueMicrotask(fn); return 1; };
+  const closed = harness(false);
+  const closedView = closed.render();
+  assert(closed.find(closedView, node => node.type === "h2" && node.props.children === "Войти"));
+  assert(closed.find(closedView, node => node.type === "p" && node.props.children === "Доступ только для существующих аккаунтов"));
+  assert(closed.find(closedView, node => node.type === "Button" && node.props["aria-label"] === "Войти через Яндекс ID"));
+  assert(closed.find(closedView, node => node.type === "Button" && node.props.children === "Войти по паролю"));
+  closed.find(closedView, node => node.type === "TextInput").props.onChange({ target: { value: "closed@example.test" } });
+  closed.render().props.onSubmit({ preventDefault() {} });
+  assert.equal(closed.counts().starts, 1, "Existing accounts can still request an email code");
+  closed.resolveStart();
+  await new Promise(resolve => setImmediate(resolve));
+  assert(closed.find(closed.render(), node => node.type === "OneTimeCodeInput"));
+
   const validationForm = harness();
   const emailField = view => validationForm.find(view, node => node.type === "TextInput" && node.props.name === "email");
   let validationView = validationForm.render();

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "@/app/components/ui/toast";
 
 import { setAuth } from "../../../lib/auth";
+import { authRegistrationEnabled } from "../../../lib/config";
 import { safeReturnPath } from "../../../lib/safeReturnPath";
 import {
   clearGuestFavoriteIds,
@@ -26,7 +27,11 @@ function YandexAuthCompleteContent() {
 
       if (error) {
         toast.error("Не удалось войти через Яндекс");
-        router.replace(safeNext);
+        const target = new URL(safeNext, window.location.origin);
+        const partnerSso = target.pathname === "/auth/sso/authorize"
+          && /^[A-Za-z0-9_-]{43}$/.test(target.searchParams.get("challenge") ?? "");
+        if (partnerSso) router.replace(`/auth/login?next=${encodeURIComponent(safeNext)}`);
+        else router.replace(!authRegistrationEnabled && safeNext === "/" ? "/auth/login" : safeNext);
         return;
       }
 

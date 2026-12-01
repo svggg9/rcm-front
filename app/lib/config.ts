@@ -6,3 +6,5 @@ export const API_URL =
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://rcmarket.io";
+
+export const authRegistrationEnabled = process.env.NEXT_PUBLIC_AUTH_REGISTRATION_ENABLED !== "false";

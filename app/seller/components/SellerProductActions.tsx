@@ -7,6 +7,7 @@ import { Button } from "../../components/ui/Button";
 import { Banner } from "../../components/ui/Banner";
 import { Dialog } from "../../components/ui/Dialog";
 import { Icon } from "../../components/ui/Icon";
+import { storefrontHref } from "../../lib/partnerSso";
 import type { SellerProductListItem } from "../types";
 import {
   formatSelectedProducts, getProductActionSelection, productActionBlockedReason, productActionLabels, type ProductAction,
@@ -99,7 +100,7 @@ export function ProductActionsMenu({
         {reason ? <small>{reason}</small> : null}
       </button>)}
       {items.some(({ reason }) => /заблокирован|поддержк/i.test(reason ?? "")) ?
-        <Link href="/contacts" role="menuitem" onClick={close}>Поддержка</Link> : null}
+        <Link href={storefrontHref("/contacts")} role="menuitem" onClick={close}>Поддержка</Link> : null}
     </div>
   </>;
 }
